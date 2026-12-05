@@ -87,6 +87,9 @@ Tag values can optionally be surrounded by double-quotes in order to include clo
 BetterChat supports automatic rich embeds for any website, including dedicated embeds for video, audio, image and twitter content.
 Due to technical limitations, not all video and audio formats are supported at the moment.
 
+> [!IMPORTANT]
+> As of BetterChat version 6.0.0, rich embeds are no longer supported.
+
 ### Video Embed ###
 ![Video Embed](images/embeds/video.png)
 

@@ -12,7 +12,6 @@ import {
     getVueInstance,
     setChatInput
 } from "./helpers/Util";
-import {Attachments} from "./messages/Attachments";
 import {EmojiNode, StringNode} from "./messages/node/Node";
 import {Parser} from "./messages/parser/Parser";
 import {Tokenizer} from "./messages/parser/Tokenizer";
@@ -48,54 +47,6 @@ function modifyMessageNode(node: HTMLElement) {
             }
             node.appendChild(html);
             vue.onRendered();
-        }
-    }
-    if (settings.getValueForKey("embeds") && !node.classList.contains("ts-reply-original") && !node.classList.contains("ts-reply-shortened")) {
-        const messageUid = getMessageUid(node.closest(".ts-rendered-message"));
-        if (messageUid == null) {
-            return;
-        }
-        const links = Array.from(node.parentElement!!.querySelectorAll("a"))
-            .map(link => link.href);
-        if (links.length > 0) {
-            Attachments.parse(links).then((attachments) => {
-                const current = getMessageUid(node.closest(".ts-rendered-message"));
-                if (current != null && current == messageUid) {
-                    onAttachmentsGenerated(node, attachments);
-                }
-            });
-        }
-    }
-}
-
-function onAttachmentsGenerated(node: HTMLElement, attachments: HTMLElement[]) {
-    if (attachments.length > 0) {
-        const renderedMessage = node.closest("div.ts-rendered-message");
-        if (renderedMessage == null) {
-            return;
-        }
-        let container = renderedMessage.querySelector("div.ts-chat-message-attachment-container");
-        if (container == null) {
-            container = document.createElement("div");
-            container.classList.add("ts-chat-message-attachment-container", "ts-chat-message-attachments", "ts-timestamp-margin-left", "betterchat-attachment-container");
-            const chatRoomEventBody = renderedMessage.querySelector("div.ts-chat-room-event-body");
-            if (chatRoomEventBody != null) {
-                const tsvFlex = document.createElement("div");
-                tsvFlex.classList.add("tsv-flex");
-                tsvFlex.appendChild(container);
-                chatRoomEventBody.appendChild(tsvFlex);
-            } else {
-                node.parentNode!!.insertBefore(container, node.nextSibling);
-            }
-        }
-        for (const attachment of attachments) {
-            const inner = document.createElement("div");
-            inner.classList.add("ts-chat-message-attachment-inner");
-            inner.appendChild(attachment);
-            const outer = document.createElement("div");
-            outer.classList.add("ts-chat-message-attachment", "betterchat-message-attachment");
-            outer.appendChild(inner);
-            container.appendChild(outer);
         }
     }
 }
@@ -151,7 +102,6 @@ namespace EventHandler {
         }
         const widgetWrapper = SettingsWidget("BetterChat", [
             ToggleSetting("Enable BetterChat", "Enables advanced chat features", "enabled", settings),
-            ToggleSetting("Rich Embeds", "Load rich embeds for links in chat messages", "embeds", settings),
             ToggleSetting("BBCode support", "Support BBCode styling for chat messages", "chatStyling", settings),
         ]);
         root.appendChild(widgetWrapper);
